@@ -110,48 +110,23 @@ export default function StudentEvaluationPlatform() {
   };
 
   const parseQuestionsAndAnswers = (text) => {
-    const normalizedText = text
-      .replace(/\r/g, "")
-      .replace(/Question/gi, "Q")
-      .replace(/Python/gi, "")
-      .trim();
-
-    const sections = normalizedText
-      .split(/(?=Q\s*\d+)/gi)
-      .map((section) => section.trim())
+    const blocks = text
+      .split("--------------------------------------------------")
+      .map((block) => block.trim())
       .filter(Boolean);
 
-    return sections.map((section, index) => {
-      const lines = section
-        .split("\n")
-        .map((line) => line.trim())
-        .filter(Boolean);
+    return blocks.map((block, index) => {
+      const answerMatch = block.match(/Answer:\\s*([\\s\\S]*)/i);
 
-      const answerLines = lines.filter((line, lineIndex) => {
-        if (lineIndex === 0) {
-          return false;
-        }
-
-        return !line.startsWith("Q");
-      });
-
-      const answerText = answerLines.join(" ").trim();
+      const answerText = answerMatch ? answerMatch[1].trim() : "";
 
       let status = "okay";
 
-      if (!answerText) {
-        status = "wrong";
-      }
-
       if (
-        answerText.toLowerCase().includes("not attempted") ||
-        answerText.toLowerCase().includes("n/a") ||
-        answerText.toLowerCase().includes("skip")
+        !answerText ||
+        answerText.length < 5 ||
+        answerText.toLowerCase().includes("not attempted")
       ) {
-        status = "wrong";
-      }
-
-      if (answerText.split(/\s+/).length < 4) {
         status = "wrong";
       }
 
